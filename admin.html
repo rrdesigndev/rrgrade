@@ -2,17 +2,17 @@
 <title>RR Grade | Admin Dashboard</title><link rel="icon" type="image/svg+xml" href="favicon.svg"><meta name="theme-color" content="#102a43"><link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="config.js"></script><style>a.btn{font:inherit;display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:10px 13px;font-weight:600;font-size:.86rem;cursor:pointer;transition:border-color .18s,transform .18s}a.btn:hover{border-color:#9db5c5;transform:translateY(-1px)}a.btn.logout-btn{border-color:#ffffff55;background:#ffffff12;color:#fff}a.btn.logout-btn:hover{background:#ffffff25}</style></head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="config.js"></script><style>a.btn{font:inherit;display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:10px 13px;font-weight:600;font-size:.86rem;cursor:pointer;transition:border-color .18s,transform .18s}a.btn:hover{border-color:#9db5c5;transform:translateY(-1px)}a.btn.logout-btn{border-color:#ffffff55;background:#ffffff12;color:#fff}a.btn.logout-btn:hover{background:#ffffff25}details.folder{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff;padding:0 14px}details.folder>summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 2px;font-weight:700;list-style:none}details.folder>summary::-webkit-details-marker{display:none}details.folder>summary:after{content:"\25B8";color:var(--muted)}details.folder[open]>summary:after{content:"\25BE"}details.folder[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}.fname{flex:1}details.folder>button{margin:8px 0 14px}</style></head>
 <body><main class="dashboard">
 <div id="login" class="card login-card" hidden><div class="brand"><span class="brand-mark">R</span><div><strong>RR Grade</strong><small>Assessment Management</small></div></div><p class="eyebrow">ADMINISTRATOR ACCESS</p><h1>Welcome back</h1><p class="mute">Sign in to manage activities and student submissions.</p><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="p" id="li">Sign In</button></div>
 <div id="main" hidden><header class="topbar"><div class="brand"><span class="brand-mark">R</span><div><strong>RR Grade</strong><small>Assessment Management</small></div></div><span class="topbar-caption">Instructor workspace</span></header>
 <section class="welcome-row"><div><p class="eyebrow">DASHBOARD</p><h1>Activity Management</h1><p class="mute">Create activities, share submission links, and review student work.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a class="btn logout-btn" href="https://rrdesigndev.github.io/rrgrade-checker/">✔ &nbsp;AI Checker</a><button id="lo" class="logout-btn">↪ &nbsp;Log Out</button></div></section>
 <div class="card"><div class="section-heading"><div><p class="eyebrow">CREATE</p><h2>New Activity</h2></div><span class="step-chip">01 / SETUP</span></div><div class="row"><input id="t" placeholder="Activity Title - Subject (e.g. Quiz 1 - Thermodynamics)" style="flex:2">
-<select id="k" style="flex:1"><option>Seatwork</option><option>Quiz</option><option>Exam</option><option>Other</option></select><input id="s" placeholder="Course, Year &amp; Section (e.g. BSME 3-A)" style="flex:1"></div>
+<select id="k" style="flex:1"><option>Seatwork</option><option>Quiz</option><option>Exam</option><option>Other</option></select><input id="s" list="secs" autocomplete="off" placeholder="Course, Year &amp; Section (e.g. BSME 3-A)" style="flex:1"><datalist id="secs"></datalist></div>
 <label>Submission Deadline<input id="dl" type="datetime-local"></label>
 <div class="row"><button data-h="1">+1 hour</button><button data-h="3">+3 hours</button><button id="eod">Until 11:00 PM today</button><button class="p" id="mk">Create Activity Link</button></div></div>
 <div class="card" id="qr" hidden><b id="qt"></b><p><a id="ql" target="_blank"></a></p><div id="qc"></div><button id="cp">Copy Link</button></div>
-<div class="card wrap"><div class="section-heading"><div><p class="eyebrow">OVERVIEW</p><h2>Activities</h2></div></div><table><thead><tr><th>Title</th><th>Type</th><th>Submission Deadline</th><th>Status</th><th></th></tr></thead><tbody id="al"></tbody></table></div>
+<div class="card wrap"><div class="section-heading"><div><p class="eyebrow">OVERVIEW</p><h2>Activities</h2></div></div><div id="al"></div></div>
 <div class="card" id="sp" hidden><h2 id="sh"></h2><div class="row"><input id="f" placeholder="Search name, section, or IP address" style="flex:1">
 <button class="p" id="zs">Download Selected (ZIP)</button><button id="za">Download All (ZIP)</button><a class="btn" href="https://rrdesigndev.github.io/rrgrade-checker/" target="_blank" rel="noopener">✔ &nbsp;AI Checker</a></div><p class="mute" id="zm"></p>
 <div class="wrap"><table><thead><tr><th><input type="checkbox" id="ck" style="width:auto;margin:0"></th><th>Preview</th><th class="s" data-k="student_name">Student Name</th><th class="s" data-k="section">Section</th><th>Pages</th><th class="s" data-k="created_at">Submitted At</th><th class="s" data-k="ip">IP</th><th class="s" data-k="device">Device</th></tr></thead><tbody id="sb"></tbody></table></div>
@@ -34,15 +34,27 @@ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>$('dl').value=loc
 $('eod').onclick=()=>{const d=new Date();d.setHours(23,0,0,0);$('dl').value=loc(d)};
 $('mk').onclick=async()=>{if(!$('t').value.trim()||!$('dl').value)return alert('Please enter an activity title and deadline.');
  const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
- const{data,error}=await db.from('activities').insert({code,title:$('t').value.trim(),kind:$('k').value,section:$('s').value.trim(),deadline_at:new Date($('dl').value).toISOString()}).select().single();
+ const sv=$('s').value.trim(),ex=acts.find(a=>nk(a.section)&&nk(a.section)==nk(sv)),sec=ex?ex.section:sv;openF.add(nk(sec)||'_none');
+ const{data,error}=await db.from('activities').insert({code,title:$('t').value.trim(),kind:$('k').value,section:sec,deadline_at:new Date($('dl').value).toISOString()}).select().single();
  if(error)return alert(error.message);$('t').value='';await load();showQR(data)};
 function showQR(a){$('qr').hidden=false;$('qt').textContent=a.title;$('ql').textContent=$('ql').href=url(a);$('qc').innerHTML='';new QRCode($('qc'),{text:url(a),width:200,height:200});$('qr').scrollIntoView()}
 $('cp').onclick=()=>navigator.clipboard.writeText($('ql').href).then(()=>alert('Link copied to clipboard.'));
-async function load(){const{data}=await db.from('activities').select('*').order('created_at',{ascending:false});acts=data||[];
- $('al').innerHTML=acts.length?'':'<tr><td colspan=5 class="mute">No activities yet. Create your first activity above.</td></tr>';
- acts.forEach(a=>{const r=document.createElement('tr');r.innerHTML=`<td>${esc(a.title)}<br><span class="mute">${esc(a.section||'')}</span></td><td>${a.kind}</td><td>${fmt(a.deadline_at)}</td><td><span class="tag">${st(a)}</span></td><td class="row"></td>`;
-  const c=r.lastChild,add=(t,f,cl)=>{const b=document.createElement('button');b.textContent=t;if(cl)b.className=cl;b.onclick=f;c.append(b)};
-  add('View Submissions',()=>open(a));add('Link / QR',()=>showQR(a));add('Extend Deadline',()=>ext(a));if(st(a)=='Active')add('Close Now',()=>{if(confirm('Close "'+a.title+'" now? Students will no longer be able to submit.'))upd(a,{closed:true})});add('Delete',()=>del(a),'d');$('al').append(r)})}
+const nk=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,''),fk=a=>nk(a.section)||'_none';
+let openF=new Set(),seen=false,more={};
+function rowFor(a){const r=document.createElement('tr');r.innerHTML=`<td>${esc(a.title)}</td><td>${esc(a.kind)}</td><td>${fmt(a.deadline_at)}</td><td><span class="tag">${st(a)}</span></td><td class="row"></td>`;
+ const c=r.lastChild,add=(t,f,cl)=>{const b=document.createElement('button');b.textContent=t;if(cl)b.className=cl;b.onclick=f;c.append(b)};
+ add('View Submissions',()=>open(a));add('Link / QR',()=>showQR(a));add('Extend Deadline',()=>ext(a));if(st(a)=='Active')add('Close Now',()=>{if(confirm('Close "'+a.title+'" now? Students will no longer be able to submit.'))upd(a,{closed:true})});add('Delete',()=>del(a),'d');return r}
+async function load(){const{data}=await db.from('activities').select('*').order('created_at',{ascending:false});acts=data||[];render()}
+function render(){const g=new Map();
+ acts.forEach(a=>{const k=fk(a);if(!g.has(k))g.set(k,{label:(a.section||'').trim()||'No Section',items:[]});g.get(k).items.push(a)});
+ if(!seen&&g.size){openF.add([...g.keys()][0]);seen=true}
+ $('secs').innerHTML=[...g].filter(([k])=>k!='_none').map(([k,f])=>`<option value="${esc(f.label)}">`).join('');
+ const box=$('al');box.innerHTML=g.size?'':'<p class="mute">No activities yet. Create your first activity above.</p>';
+ g.forEach((f,k)=>{const d=document.createElement('details'),n=more[k]||5,act=f.items.filter(a=>st(a)=='Active').length;d.className='folder';d.open=openF.has(k);
+  d.innerHTML=`<summary><span class="fname">&#128193; ${esc(f.label)}</span><span class="mute">${f.items.length} ${f.items.length==1?'activity':'activities'}</span>${act?`<span class="tag">${act} Active</span>`:''}</summary><div class="wrap"><table><thead><tr><th>Title</th><th>Type</th><th>Submission Deadline</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>`;
+  const tb=d.querySelector('tbody');f.items.slice(0,n).forEach(a=>tb.append(rowFor(a)));
+  if(f.items.length>n){const b=document.createElement('button');b.textContent=`Show more (${f.items.length-n} remaining)`;b.onclick=()=>{more[k]=n+5;render()};d.append(b)}
+  d.ontoggle=()=>d.open?openF.add(k):openF.delete(k);box.append(d)})}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const upd=async(a,p)=>{const{error}=await db.from('activities').update(p).eq('id',a.id);error?alert(error.message):load()};
 function ext(a){const m=+prompt('How many minutes should be added? (e.g. 10, 30, 60)','10');if(!m)return;
